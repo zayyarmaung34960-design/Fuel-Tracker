@@ -15,8 +15,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip Android project source
-        run: unzip -o FuelTracker_GitHub_Source.zip -d android_project
+      - name: Unzip Android project source v1.1
+        run: unzip -o FuelTracker_GitHub_Source-v2.zip -d android_project
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -39,15 +39,15 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FuelTracker-APK
+          name: FuelTracker-APK-v1.1
           path: FuelTracker.apk
 
       - name: Publish to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.0 >/dev/null 2>&1; then
-            gh release upload v1.0 FuelTracker.apk --clobber
+          if gh release view v1.1 >/dev/null 2>&1; then
+            gh release upload v1.1 FuelTracker.apk --clobber
           else
-            gh release create v1.0 FuelTracker.apk --title "Fuel Tracker v1.0" --notes "Falcon Charlie Fuel Tracker Android App (Offline Excel Export)"
+            gh release create v1.1 FuelTracker.apk --title "Fuel Tracker v1.1" --notes "Update v1.1: App သီးသန့် ဆီအပို (Surplus Fuel) တွက်ချက်မှုစနစ် ထည့်သွင်းထားသည် (Excel တွင်မပါဝင်ပါ)"
           fi
