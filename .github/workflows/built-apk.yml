@@ -1,0 +1,53 @@
+name: Build Fuel Tracker APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip Android project source
+        run: unzip -o FuelTracker_GitHub_Source.zip -d android_project
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build Android APK
+        working-directory: android_project
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare APK file
+        run: cp android_project/app/build/outputs/apk/debug/app-debug.apk FuelTracker.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FuelTracker-APK
+          path: FuelTracker.apk
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0 >/dev/null 2>&1; then
+            gh release upload v1.0 FuelTracker.apk --clobber
+          else
+            gh release create v1.0 FuelTracker.apk --title "Fuel Tracker v1.0" --notes "Falcon Charlie Fuel Tracker Android App (Offline Excel Export)"
+          fi
